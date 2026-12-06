@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 — 2026-12-06
+
+- Fix cron schedules in time zones offset by a fraction of an hour (India, Nepal, central Australia): hourly schedules such as `0 * * * *` had no next run, so the reference server never marked those checks late.
+
 ## v0.3.0 — 2026-11-09
 
 - `ohp run` and `ohp ping` translate signals for Cronitor, Sentry Crons and Dead Man's Snitch check URLs, sending only what each service documents.
