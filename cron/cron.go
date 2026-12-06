@@ -182,7 +182,11 @@ func (s *Schedule) Next(t time.Time) time.Time {
 		if s.minute&(1<<t.Minute()) == 0 {
 			next := nextBit(s.minute, t.Minute())
 			if next < 0 {
-				t = t.Truncate(time.Hour).Add(time.Hour)
+				// Move to the next local hour. Truncate works on absolute
+				// time, which is wrong in zones offset by a fraction of an
+				// hour (India, Nepal, Adelaide); time.Date would skip the
+				// second occurrence of a repeated hour.
+				t = t.Add(time.Duration(60-t.Minute()) * time.Minute)
 			} else {
 				t = t.Add(time.Duration(next-t.Minute()) * time.Minute)
 			}

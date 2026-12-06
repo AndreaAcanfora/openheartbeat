@@ -101,3 +101,20 @@ func TestRepeatedHour(t *testing.T) {
 		t.Errorf("repeated hour: %s, %s", first.UTC(), second.UTC())
 	}
 }
+
+func TestFractionalOffsets(t *testing.T) {
+	// Hourly runs in zones offset by a fraction of an hour from UTC.
+	for _, tc := range []struct{ zone, from, want string }{
+		{"Asia/Kolkata", "2026-12-06T05:15:00Z", "2026-12-06T05:30:00Z"},       // +05:30: 10:45 → 11:00
+		{"Asia/Kathmandu", "2026-12-06T05:00:00Z", "2026-12-06T05:15:00Z"},     // +05:45: 10:45 → 11:00
+		{"Australia/Adelaide", "2026-12-06T00:00:00Z", "2026-12-06T00:30:00Z"}, // +10:30: 10:30 → 11:00
+	} {
+		loc, err := time.LoadLocation(tc.zone)
+		if err != nil {
+			t.Skip("no time zone data")
+		}
+		if got := must(t, "0 * * * *", loc).Next(at(tc.from)); !got.Equal(at(tc.want)) {
+			t.Errorf("%s: Next(%s) = %s, want %s", tc.zone, tc.from, got.UTC(), tc.want)
+		}
+	}
+}
